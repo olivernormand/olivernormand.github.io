@@ -6,6 +6,16 @@ const HILLS=ROWS.map((r,i)=>({n:r[0],c:r[1],e:r[2],N:r[3],h:r[4],rank:ROWS.findI
 const $=i=>document.getElementById(i), box=$('map'), cv=$('cv'), g=cv.getContext('2d'), card=$('card');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const on=[1,1,1,1,1]; let sel=null, W=0,H=0,dpr=1, V={e:242000,n:826000,k:700}, raf=0, booted=false;
+const LAY={rail:0,towns:0,names:1,grid:1};try{Object.assign(LAY,JSON.parse(localStorage.getItem('munro-layers')||'{}'))}catch(e){}
+S.lay=STYLE.lay=LAY;const L_=window.LAYERS||{rail:[],stations:[],towns:[]};
+const RAIL=L_.rail.map(a=>{let x0=1e9,x1=0,y0=1e9,y1=0;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}return{a,x0,x1,y0,y1}});
+const TOWNS=L_.towns.map(t=>({n:t[0],e:t[1],N:t[2],r:4,k:'town'}));
+function rail(e0,e1,n0,n1){const k=V.k,big=k<330;g.beginPath();for(const q of RAIL){if(q.x1<e0||q.x0>e1||q.y1<n0||q.y0>n1)continue;let px=1e9,py=1e9;const a=q.a;
+    for(let i=0;i<a.length;i+=2){const x=X(a[i]),y=Y(a[i+1]);if(i&&i<a.length-2&&Math.abs(x-px)+Math.abs(y-py)<1.2)continue;i?g.lineTo(x,y):g.moveTo(x,y);px=x;py=y}}
+  g.lineCap='butt';g.lineJoin='round';g.strokeStyle='rgba(255,253,244,.8)';g.lineWidth=big?5.4:3.4;g.stroke();g.strokeStyle='#16181d';g.lineWidth=big?3.4:1.6;g.stroke();
+  if(big){g.strokeStyle='#fff';g.lineWidth=1.5;g.setLineDash([7,7]);g.stroke();g.setLineDash([])}}
+function stations(e0,e1,n0,n1){if(V.k>330)return;const s=V.k<120?4.2:3;for(const q of L_.stations){if(q[1]<e0||q[1]>e1||q[2]<n0||q[2]>n1)continue;const x=X(q[1]),y=Y(q[2]);g.beginPath();g.arc(x,y,s,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle='#16181d';g.stroke();
+    if(V.k<130&&!named.has(q[0])){g.font=`600 12px ${S.font.town}`;g.textBaseline='middle';g.textAlign='left';const t=q[0]+' station',w=g.measureText(t).width;for(const[a,b]of[[x+8,y],[x-8-w,y],[x-w/2,y+15],[x-w/2,y-15]])if(a>S.inset&&a+w<W-S.inset&&free(a-1,b-7,a+w+1,b+7)){used.push([a-1,b-7,a+w+1,b+7]);text(t,a,b+.5,S.town,S.lhalo,3);break}}}}
 const LV={b:{px:1024,m:50},c:{px:1536,m:25}}, have=new Set(TILES), img={};
 function tile(id){let t=img[id];if(!t){t=img[id]=new Image();t.decoding='async';t.onload=()=>{t.ok=1;draw()};t.src='munros-assets/t/'+id+'.webp'}return t}
 const X=e=>W/2+(e-V.e)/V.k, Y=n=>H/2-(n-V.n)/V.k;
@@ -25,13 +35,13 @@ function tri(x,y,s,c,o){ // centroid sits exactly on the summit
   if(c===1){g.fillStyle=S.cat[2];P();g.fill();g.beginPath();g.moveTo(x,t);g.lineTo(x+s/2,b);g.lineTo(x,b);g.closePath();g.fillStyle=S.cat[3];g.fill()}
   else{g.fillStyle=S.cat[c];P();g.fill()}
   P();g.lineWidth=o.line;g.strokeStyle=S.edges&&S.edges[c]||S.edge;g.stroke()}
-let used=[];
+let used=[],named=new Set();
 const free=(a,b,c,d)=>{for(const u of used)if(a<u[2]&&c>u[0]&&b<u[3]&&d>u[1])return false;return true};
 function text(s,x,y,col,halo,hw){g.lineJoin='round';if(hw){g.lineWidth=hw;g.strokeStyle=halo;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function label(p){const k=V.k,x=X(p.e),y=Y(p.N),F=S.font;if(x<-80||y<-30||x>W+80||y>H+30)return;
   g.textBaseline='middle';
-  if(p.k==='town'){if(p.r===1?k>950:p.r===2?k>380:k>170)return;const fs=p.r===1?13:12;g.font=`${p.r===1?600:500} ${fs}px ${F.town}`;const w=g.measureText(p.n).width;
-    for(const side of[1,-1]){const a=side>0?x+6:x-6-w;if(free(a-2,y-8,a+w+2,y+8)&&a>S.inset&&a+w<W-S.inset){used.push([a-2,y-8,a+w+2,y+8]);g.fillStyle=S.town;g.beginPath();g.arc(x,y,p.r===1?3:2.4,0,7);g.fill();g.lineWidth=1.2;g.strokeStyle=S.lhalo;g.stroke();g.textAlign='left';text(p.n,a,y+.5,S.town,S.lhalo,3);return}}return}
+  if(p.k==='town'){const T=LAY.towns;if(p.r===1?k>950:p.r===2?k>(T?900:380):p.r===3?k>(T?520:170):k>330)return;const fs=p.r===1?13:12;g.font=`${p.r===1?600:500} ${fs}px ${F.town}`;const w=g.measureText(p.n).width;
+    for(const side of[1,-1]){const a=side>0?x+6:x-6-w;if(free(a-2,y-8,a+w+2,y+8)&&a>S.inset&&a+w<W-S.inset){used.push([a-2,y-8,a+w+2,y+8]);g.fillStyle=S.town;g.beginPath();g.arc(x,y,p.r===1?3:2.4,0,7);g.fill();g.lineWidth=1.2;g.strokeStyle=S.lhalo;g.stroke();g.textAlign='left';text(p.n,a,y+.5,S.town,S.lhalo,3);named.add(p.n);return}}return}
   if(p.k==='loch'){const fs=p.r===1?13:12;g.font=`italic 500 ${fs}px ${F.water}`;const w=g.measureText(p.n).width;if(p.L/k<w*.8)return;
     const a=p.a*Math.PI/180,bw=Math.abs(Math.cos(a))*w/2+7,bh=Math.abs(Math.sin(a))*w/2+7;if(!free(x-bw,y-bh,x+bw,y+bh))return;used.push([x-bw,y-bh,x+bw,y+bh]);
     g.save();g.translate(x,y);g.rotate(a);g.textAlign='center';text(p.n,0,.5,S.water,S.whalo,3);g.restore();return}
@@ -45,15 +55,19 @@ function render(){raf=0;if(!W)return;clamp();g.setTransform(dpr,0,0,dpr,0,0);g.f
   for(const l of['b','c']){if(l==='b'&&r>150||l==='c'&&r>36)continue;const m=LV[l].px*LV[l].m;
     for(let R=Math.max(0,Math.floor((1e6-n1)/m));R<=(1e6-n0)/m;R++)for(let C=Math.max(0,Math.floor((e0-5e4)/m));C<=(e1-5e4)/m;C++){const id=l+C+'-'+R;if(!have.has(id))continue;const t=tile(id);if(!t.ok)continue;
       const x=Math.round(X(5e4+C*m)*dpr)/dpr,y=Math.round(Y(1e6-R*m)*dpr)/dpr,mm=LV[l].m,x2=Math.round(X(5e4+C*m+t.naturalWidth*mm)*dpr)/dpr,y2=Math.round(Y(1e6-R*m-t.naturalHeight*mm)*dpr)/dpr;g.drawImage(t,x,y,x2-x,y2-y)}}
+  if(LAY.rail)rail(e0,e1,n0,n1);
   if(S.under)S.under(g,{X,Y,W,H,V,e0,e1,n0,n1});
-  used=S.reserve?S.reserve(W,H):[];const s=size(),vis=HILLS.filter(h=>on[h.c]);
+  used=S.reserve?S.reserve(W,H):[];named.clear();const s=size(),vis=HILLS.filter(h=>on[h.c]);
   const at=vis.map(h=>[h,X(h.e),Y(h.N)]).filter(q=>q[1]>-20&&q[2]>-20&&q[1]<W+20&&q[2]<H+20);
   if(!card.hidden){const b=card.getBoundingClientRect(),o=box.getBoundingClientRect();used.push([b.left-o.left-4,b.top-o.top-4,b.right-o.left+4,b.bottom-o.top+4])}
   const names=V.k<150;for(const q of at)used.push([q[1]-s/2,q[2]-s*.62,q[1]+s/2,q[2]+s*.32]);
-  PLACES.filter(p=>p.k==='town'&&p.r===1||p.k==='sea').forEach(label);
+  if(LAY.names)PLACES.filter(p=>p.k==='town'&&p.r===1||p.k==='sea').forEach(label);
   const nm=[];if(names){g.font=`600 13px ${S.font.hill}`;for(const q of at.slice().sort((a,b)=>(b[0]===sel)-(a[0]===sel)||b[0].h-a[0].h)){const t=q[0].n.replace(/ \(.*\)/,'')+(V.k<55?'  '+q[0].h:''),w=g.measureText(t).width;
       for(const[dx,dy]of[[s/2+4,0],[-s/2-4-w,0],[-w/2,s*.32+10],[-w/2,-s*.62-9]]){const x=q[1]+dx,y=q[2]+dy;if(x>S.inset&&x+w<W-S.inset&&free(x-1,y-7,x+w+1,y+7)){used.push([x-1,y-7,x+w+1,y+7]);nm.push([t,x,y]);break}}}}
-  PLACES.filter(p=>!(p.k==='town'&&p.r===1||p.k==='sea')).forEach(label);
+  if(LAY.names||LAY.towns)PLACES.filter(p=>p.k==='town'&&(p.r>1||!LAY.names)).sort((a,b)=>a.r-b.r).forEach(label);
+  if(LAY.towns)TOWNS.forEach(label);
+  if(LAY.rail)stations(e0,e1,n0,n1);
+  if(LAY.names)PLACES.filter(p=>p.k==='loch'||p.k==='area').forEach(label);
   const o={halo:s>13?4:2.6,line:s>13?1.3:.9};for(const q of at)if(q[0]!==sel)tri(q[1],q[2],s,q[0].c,o);
   if(names){g.font=`600 13px ${S.font.hill}`;g.textAlign='left';g.textBaseline='middle';for(const[t,x,y]of nm)text(t,x,y+.5,S.hill,S.lhalo,3.4)}
   if(V.k<40){g.fillStyle=S.edge;for(const q of at){g.beginPath();g.arc(q[1],q[2],1.6,0,7);g.fill()}}
@@ -75,6 +89,8 @@ $('cats').innerHTML=['Together','Both, apart','Oliver only','Dad only','Neither'
 count.forEach((_,i)=>$('cat'+i).onclick=()=>{on[i]^=1;$('cat'+i).setAttribute('aria-pressed',!!on[i]);if(sel&&!on[sel.c])pick(null);draw()});
 document.querySelectorAll('[data-n]').forEach(el=>{const v={done:282-count[4],left:count[4],oliver:count[0]+count[1]+count[2],dad:count[0]+count[1]+count[3]}[el.dataset.n];el.textContent=v});
 $('zi').onclick=()=>zoom(.5,W/2,H/2,300);$('zo').onclick=()=>zoom(2,W/2,H/2,300);$('zh').onclick=()=>{pick(null);go(home())};$('cx').onclick=()=>pick(null);
+for(const k in LAY){const c=$('l-'+k);if(!c)continue;c.checked=!!LAY[k];c.onchange=()=>{LAY[k]=+c.checked;try{localStorage.setItem('munro-layers',JSON.stringify(LAY))}catch(e){}draw()}}
+const lb=$('zl');if(lb){const P=$('layers'),set=o=>{P.classList.toggle('open',o);lb.setAttribute('aria-expanded',o)};lb.onclick=()=>set(!P.classList.contains('open'));$('lx').onclick=()=>{set(false);lb.focus()};cv.addEventListener('pointerdown',()=>set(false));P.onkeydown=e=>{if(e.key==='Escape'){set(false);lb.focus()}}}
 /* search */
 const q=$('q'),res=$('res'),norm=s=>s.normalize('NFD').replace(/[^a-z]/gi,'').toLowerCase();let hits=[],hi=0;
 function show(){const v=norm(q.value);hits=v?HILLS.filter(h=>norm(h.n).includes(v)).sort((a,b)=>norm(b.n).startsWith(v)-norm(a.n).startsWith(v)||b.h-a.h).slice(0,6):[];hi=0;paint()}

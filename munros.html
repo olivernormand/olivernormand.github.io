@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The Normand Munro Map</title>
-<meta name="claude:search" content="An interactive map of Scotland's 282 Munros showing which ones Oliver and Dad have climbed, together or apart. Pan, zoom, search and filter the hills; tap one for its height and grid reference. Styled as a layer-coloured survey sheet with contours, grid lines and a legend.">
+<meta name="claude:search" content="An interactive map of Scotland's 282 Munros showing which ones Oliver and Dad have climbed, together or apart. Pan, zoom, search and filter the hills; tap one for its height and grid reference. Styled as a layer-coloured survey sheet with contours, grid lines and a legend with optional railway and town layers.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&family=Cabin:ital,wght@0,400..700;1,400..700&display=swap">
 <style>*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}body{overflow:hidden}button,input{font:inherit;color:inherit}
 #map{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px;cursor:grab}
@@ -20,20 +20,28 @@ aside>p{margin:0}.tot{font:italic 400 21px/1.3 "Sorts Mill Goudy",serif}
 .find input{border:1.5px solid var(--ink);background:#fff;border-radius:0}#res{background:#fff;border:1.5px solid var(--ink);border-top:0}#res button[aria-selected=true],#res button:hover{background:#c3e8ea}
 .tint{display:grid;grid-template-columns:repeat(10,1fr);margin:0}.tint i{height:26px}.tint span{font-size:13px;line-height:1.6;transform:translateX(-50%);white-space:nowrap;text-align:left}.tint+p{margin:0}
 .lg p{margin:0 0 6px;font-weight:600}.lg p+div+p{font-weight:400;margin:2px 0 0;font-size:14px}.src{margin-top:auto!important}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0 0 2px}#layers label{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer}#layers input{appearance:none;width:20px;height:20px;margin:0;flex:none;border:1.5px solid var(--ink);background:#fff;cursor:pointer}#layers input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-9' fill='none' stroke='white' stroke-width='2.600'/%3E%3C/svg%3E") center/18px no-repeat}
+#layers i{width:26px;flex:none;font:italic 400 17px/1 "Sorts Mill Goudy",serif;text-align:center}.rl{height:5px;border:1px solid #16181d;background:repeating-linear-gradient(90deg,#16181d 0 6px,#fff 6px 12px)}.tn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}.gr{height:18px;background:linear-gradient(#5b8aa6,#5b8aa6) 50% 0/1px 100% no-repeat,linear-gradient(#5b8aa6,#5b8aa6) 0 50%/100% 1px no-repeat}#lx,#zl{display:none!important}
 .zoom{top:36px;right:36px;background:var(--paper);border:1.5px solid var(--ink)}.zoom button+button{border-top:1px solid #16323f55}.zoom button:hover{background:#c3e8ea}
 #card{left:36px;bottom:36px;width:min(340px,calc(100% - 72px));background:var(--paper);border:1.5px solid var(--ink)}#card h2{font:400 27px/1.1 "Sorts Mill Goudy",serif}#card dl{font-weight:600}
 #scale{right:40px;bottom:38px;color:var(--ink);font-weight:600;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
-@media(max-width:760px){body{grid-template:"side" auto "map" minmax(0,1fr)/1fr}aside{padding:14px 14px 10px;gap:9px;overflow:visible}h1{font-size:30px}.tot{font-size:17px;line-height:1.2}.lg,.src{display:none}
+@media(max-width:760px){body{grid-template:"side" auto "map" minmax(0,1fr)/1fr}aside{padding:14px 14px 10px;gap:9px;overflow:visible}h1{font-size:30px}.tot{font-size:17px;line-height:1.2}.lg,.src{display:none}#zl{display:grid!important}#lx{display:block!important;position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer}
+#layers{display:none;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--paper);border-top:1.5px solid var(--ink);padding:14px 18px max(14px,env(safe-area-inset-bottom))}#layers.open{display:block}#layers legend{float:left;width:100%;font-size:18px;padding-bottom:8px}#layers label{clear:both;min-height:46px;font-size:17px}
 #cats{grid-template-columns:repeat(5,1fr)}#cats button{display:grid;justify-items:center;gap:0;border:0!important;padding:2px 0;text-align:center}#cats button+button{border-left:1px solid #16323f33!important}#cats b{order:0;margin:0;line-height:1.15}#cats span{font-size:13px;line-height:1.15}
 .zoom{top:28px;right:28px}#card{left:28px;bottom:28px;width:calc(100% - 56px)}#scale{right:32px;bottom:30px}}
-@media(max-height:700px) and (min-width:761px){.src{display:none}aside{gap:12px;padding-top:16px}}
+@media(max-height:1000px) and (min-width:761px){.lg p+div+p{display:none}aside{gap:12px;padding:16px 24px 14px}h1{font-size:34px}#cats button{min-height:36px}#layers label{min-height:29px}.tot{font-size:19px;line-height:1.2}.src{line-height:1.3}}@media(max-height:700px) and (min-width:761px){.src{display:none}aside{gap:12px;padding-top:16px}}
 </style></head><body>
 <aside><h1>The Normand Munro Map</h1><p class="tot"><span data-n="done">185</span> of 282 climbed. Oliver has <span data-n="oliver">161</span>, Dad has <span data-n="dad">184</span>.</p><div class="find"><input id="q" type="search" autocomplete="off" placeholder="Find a Munro" aria-label="Find a Munro" aria-controls="res"><div id="res" role="listbox" hidden></div></div>
 <nav id="cats" aria-label="Show or hide hills by who has climbed them"></nav>
+<fieldset id="layers"><legend>Also show</legend><button type="button" id="lx" aria-label="Close layers">×</button>
+<label><input type="checkbox" id="l-rail"><i class="rl" aria-hidden="true"></i>Railways and stations</label>
+<label><input type="checkbox" id="l-towns"><i class="tn" aria-hidden="true"></i>More towns and villages</label>
+<label><input type="checkbox" id="l-names" checked><i class="nm" aria-hidden="true">Aa</i>Place, loch and sea names</label>
+<label><input type="checkbox" id="l-grid" checked><i class="gr" aria-hidden="true"></i>National Grid lines</label></fieldset>
 <div class="lg"><p>Height in metres</p><div class="tint" id="tint"></div><p>The red begins at 914.4 m, which is 3,000 feet: Munro height.</p></div>
-<p class="src">Terrain, coast and lochs from OS Terrain 50. Contains OS data © Crown copyright and database right 2026. Summits and heights from the Database of British and Irish Hills.</p></aside>
+<p class="src">Terrain, coast and lochs from OS Terrain 50. Contains OS data © Crown copyright and database right 2026. Summits and heights from the Database of British and Irish Hills. Railways © OpenStreetMap contributors. Towns from GeoNames.</p></aside>
 <div id="map"><canvas id="cv" tabindex="0" role="img" aria-label="Map of the Scottish Highlands with all 282 Munros marked by who has climbed them. Use arrow keys to pan, plus and minus to zoom."></canvas>
-<div class="zoom"><button type="button" id="zi" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button type="button" id="zo" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button type="button" id="zh" aria-label="Show every Munro"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
+<div class="zoom"><button type="button" id="zi" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button type="button" id="zo" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button type="button" id="zl" aria-label="Map layers" aria-controls="layers" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M10 3 2.500 7 10 11l7.500-4zM3 10.500 10 14.200l7-3.700M3 14l7 3.500L17 14"/></svg></button><button type="button" id="zh" aria-label="Show every Munro"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
 <div id="scale"></div>
 <section id="card" aria-live="polite" hidden><h2 id="cn"></h2><button type="button" id="cx" aria-label="Close">×</button><p class="st"><span id="ci"></span><span id="cs"></span></p><dl><div><dd id="ch"></dd></div><div><dd id="cf"></dd></div><div><dd id="cg"></dd></div><div><dd id="cr"></dd></div></dl></section></div>
 <script>
@@ -42,8 +50,8 @@ const STYLE={inset:27,bg:'#90cfde',cat:['#e0115f','','#0b4fd6','#ff8a00','#fffff
  hill:'#2b1016',lhalo:'rgba(255,250,232,.88)',town:'#16323f',water:'#0d4f73',whalo:'rgba(195,232,234,.8)',sea:'#12587c',shalo:'#fff',area:'#5a2a18',areaW:'500',
  font:{town:'Cabin,"Gill Sans",sans-serif',water:'"Sorts Mill Goudy",Goudy,serif',area:'"Sorts Mill Goudy",Goudy,serif',hill:'Cabin,"Gill Sans",sans-serif'},
  pad:(w)=>w<520?[34,26,34,26]:[44,44,44,44],
- reserve:(w,h)=>[[0,0,w,26],[0,h-26,w,h],[0,0,26,h],[w-26,0,w,h],[w-84,0,w,w<520?165:175],[w-150,h-64,w,h]],
- under(g,o){const big=o.V.k>230,st=big?1e5:o.V.k>24?1e4:1e3;g.lineWidth=1;g.strokeStyle=big?'rgba(20,70,110,.42)':'rgba(20,70,110,.30)';g.beginPath();
+ reserve:(w,h)=>[[0,0,w,26],[0,h-26,w,h],[0,0,26,h],[w-26,0,w,h],[w-84,0,w,w<520?212:175],[w-150,h-64,w,h]],
+ under(g,o){if(!STYLE.lay.grid)return;const big=o.V.k>230,st=big?1e5:o.V.k>24?1e4:1e3;g.lineWidth=1;g.strokeStyle=big?'rgba(20,70,110,.42)':'rgba(20,70,110,.30)';g.beginPath();
   for(let e=Math.ceil(o.e0/st)*st;e<o.e1;e+=st){const x=Math.round(o.X(e))+.5;g.moveTo(x,0);g.lineTo(x,o.H)}for(let n=Math.ceil(o.n0/st)*st;n<o.n1;n+=st){const y=Math.round(o.Y(n))+.5;g.moveTo(0,y);g.lineTo(o.W,y)}g.stroke();
   if(big){g.font='400 34px "Sorts Mill Goudy",serif';g.fillStyle='rgba(18,88,124,.5)';g.textAlign='left';g.textBaseline='alphabetic';for(let e=0;e<5e5;e+=1e5)for(let n=6e5;n<11e5;n+=1e5){const q=[[8,-10],[1e5/o.V.k-60,-10],[8,-1e5/o.V.k+32],[1e5/o.V.k-60,-1e5/o.V.k+32]].map(p=>[o.X(e)+p[0],o.Y(n)+p[1]]).filter(p=>p[0]>26&&p[0]<o.W-80&&p[1]>54&&p[1]<o.H-26).map(p=>[MAP_N(p,o),p]).sort((a,b)=>a[0]-b[0])[0];if(q)g.fillText(MAPREF(e+1,n+1),...q[1])}}},
  over(g,o){const b=o.W<520?16:22,st=o.V.k>700?5e4:o.V.k>150?2e4:o.V.k>60?1e4:o.V.k>24?5e3:1e3;g.fillStyle='#fffdf4';g.fillRect(0,0,o.W,b);g.fillRect(0,o.H-b,o.W,b);g.fillRect(0,0,b,o.H);g.fillRect(o.W-b,0,b,o.H);
@@ -54,5 +62,5 @@ const STYLE={inset:27,bg:'#90cfde',cat:['#e0115f','','#0b4fd6','#ff8a00','#fffff
 const MAP_N=(p,o)=>DATA.m.filter(r=>{const x=o.X(r[2]),y=o.Y(r[3]);return x>p[0]-10&&x<p[0]+62&&y>p[1]-34&&y<p[1]+12}).length;
 function MAPREF(e,n){const L='ABCDEFGHJKLMNOPQRSTUVWXYZ',a=Math.floor(e/1e5),b=Math.floor(n/1e5),l=19-b;return L[l-l%5+Math.floor((a+10)/5)]+L[l*5%25+a%5]}
 </script>
-<script src="munros-assets/data.js"></script><script src="munros-assets/map.js"></script>
+<script src="munros-assets/data.js?v=2"></script><script src="munros-assets/layers.js?v=2"></script><script src="munros-assets/map.js?v=2"></script>
 </body></html>
